@@ -48,16 +48,16 @@ A single-file, offline HTML dashboard with **7 tabs, 5 filters and two interacti
 
 ```mermaid
 flowchart LR
-    A[📥 Raw extract<br/>5,030 rows] --> B[🧹 Cleaning<br/>6 issue types logged]
-    B --> C[🔗 Analytics dataset<br/>customers + apps + loans]
-    C --> D[📐 KPIs & SQL<br/>one KPI dictionary]
-    C --> E[🤖 Risk model<br/>referral only]
-    D --> F[📊 HTML dashboard]
-    D --> G[📗 Excel workbook]
+    A[Raw extract<br/>5,030 rows] --> B[Cleaning<br/>6 issue types logged]
+    B --> C[Analytics dataset<br/>customers, apps, loans]
+    C --> D[KPIs and SQL<br/>one KPI dictionary]
+    C --> E[Risk model<br/>referral only]
+    D --> F[HTML dashboard]
+    D --> G[Excel workbook]
     E --> F
-    D --> H[✅ 15 automated UAT tests]
+    D --> H[15 automated UAT tests]
     E --> H
-    H --> I[📝 Reports & deck]
+    H --> I[Reports and deck]
 ```
 
 One command, `python run_pipeline.py`, rebuilds **every** output from the raw data. Python, SQL, the Excel formulas and the dashboard all return the same figures.
