@@ -8,9 +8,9 @@
 ![pandas](https://img.shields.io/badge/pandas-data-150458?logo=pandas&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-model-F7931E?logo=scikitlearn&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
-![Excel](https://img.shields.io/badge/Excel-live%20formulas-217346?logo=microsoftexcel&logoColor=white)
+![Excel](https://img.shields.io/badge/Excel-live%20formulas-217346)
 ![Power BI](https://img.shields.io/badge/Power%20BI-guide-F2C811?logo=powerbi&logoColor=black)
-![UAT](https://img.shields.io/badge/UAT-13%2F15%20pass-2a9d8f)
+![UAT](https://img.shields.io/badge/UAT-13%20of%2015%20pass-2a9d8f)
 ![Data](https://img.shields.io/badge/data-synthetic-9aa5b1)
 
 *Fictional Irish retail bank · 5,000 loan applications · Jan 2024 – Dec 2025 · EUR*
