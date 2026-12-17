@@ -1,0 +1,6 @@
+application_id,customer_id,application_date,product,requested_amount,channel,decision_hours,approved,sla_breach,reason
+99002,99902,2025-06-15,Home Improvement,39670,Broker,65,1,1,orphan customer_id
+99005,99905,2025-09-06,Personal,21650,Branch,120,1,1,orphan customer_id
+99003,99903,2025-08-14,Car Finance,59270,Broker,61,1,1,orphan customer_id
+99004,99904,2024-11-29,Home Improvement,39630,Branch,11,0,0,orphan customer_id
+99001,99901,2025-06-15,Home Improvement,48140,Digital App,13,0,0,orphan customer_id

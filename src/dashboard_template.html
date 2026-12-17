@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orion Bank Ireland | Lending Performance & Credit Risk Dashboard</title>
+<style>
+  :root { --navy:#1f3b5c; --teal:#2a9d8f; --coral:#e76f51; --amber:#e9c46a; --ink:#1d2733; --muted:#5f6b7a;
+          --line:#dde3ea; --bg:#f4f6f9; --card:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color:var(--ink); background:var(--bg); font-size:14px; }
+  header { background:var(--navy); color:#fff; padding:18px 28px 0; }
+  header h1 { margin:0; font-size:20px; font-weight:600; }
+  header p { margin:4px 0 14px; color:#c9d6e4; font-size:13px; }
+  nav { display:flex; gap:4px; flex-wrap:wrap; }
+  nav button { background:transparent; border:0; color:#c9d6e4; padding:10px 14px; font:inherit; cursor:pointer; border-bottom:3px solid transparent; }
+  nav button.active { color:#fff; border-bottom-color:var(--amber); font-weight:600; }
+  nav button:hover { color:#fff; }
+  .filters { display:flex; flex-wrap:wrap; gap:12px; align-items:end; padding:14px 28px; background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  .filters label { display:flex; flex-direction:column; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); gap:3px; }
+  .filters select { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; min-width:140px; background:#fff; }
+  .filters button { font:inherit; padding:7px 12px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; }
+  .filters .count { margin-left:auto; color:var(--muted); font-size:12px; }
+  main { padding:22px 28px 40px; max-width:1400px; margin:0 auto; }
+  .tab { display:none; } .tab.active { display:block; }
+  .grid { display:grid; gap:16px; }
+  .kpis { grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); margin-bottom:16px; }
+  .two { grid-template-columns:repeat(auto-fit, minmax(420px, 1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; }
+  .card h3 { margin:0 0 4px; font-size:14px; font-weight:600; }
+  .card .sub { margin:0 0 10px; color:var(--muted); font-size:12px; }
+  .kpi .label { color:var(--muted); font-size:12px; }
+  .kpi .value { font-size:24px; font-weight:650; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .kpi .note { font-size:11px; color:var(--muted); margin-top:2px; }
+  .kpi.good .value { color:var(--teal); } .kpi.bad .value { color:var(--coral); }
+  svg text { font-family:inherit; }
+  table { border-collapse:collapse; width:100%; font-size:13px; font-variant-numeric:tabular-nums; }
+  th, td { padding:7px 8px; border-bottom:1px solid var(--line); text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--muted); font-weight:600; font-size:12px; background:#fafbfc; }
+  table.text th, table.text td { text-align:left; vertical-align:top; }
+  .heat td { text-align:center; font-weight:600; }
+  .insight { border-left:4px solid var(--teal); background:#eef8f6; padding:10px 14px; border-radius:6px; margin:0 0 16px; }
+  .insight.warn { border-color:var(--coral); background:#fdf0ec; }
+  .slider { display:grid; grid-template-columns:220px 1fr 70px; align-items:center; gap:10px; margin:8px 0; }
+  .slider input { width:100%; accent-color:var(--navy); }
+  .slider output { font-weight:600; text-align:right; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; }
+  .pass { background:#e3f4f1; color:#1d7a6e; } .fail { background:#fde7e1; color:#b5452a; } .deferred { background:#fdf3d6; color:#8a6a10; }
+  footer { color:var(--muted); font-size:12px; text-align:center; padding:20px; }
+  @media print { .filters, nav { display:none; } .tab { display:block; page-break-after:always; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Orion Bank Ireland — Lending Performance &amp; Credit Risk</h1>
+  <p>Fictional bank · synthetic data · applications Jan 2024 – Dec 2025 · amounts in EUR · 12-month simulated outcomes</p>
+  <nav id="nav">
+    <button data-tab="overview" class="active">Overview</button>
+    <button data-tab="risk">Credit risk</button>
+    <button data-tab="ops">Operations &amp; SLA</button>
+    <button data-tab="customers">Customers</button>
+    <button data-tab="sim">Policy simulator</button>
+    <button data-tab="model">Model &amp; fairness</button>
+    <button data-tab="quality">Data quality &amp; UAT</button>
+  </nav>
+</header>
+<div class="filters" id="filters"></div>
+<main>
+  <section class="tab active" id="overview">
+    <div class="grid kpis" id="kpis"></div>
+    <div class="grid two">
+      <div class="card"><h3>Monthly applications and funded loans</h3><p class="sub">Volume trend for the selected filters</p><div id="c_monthly"></div></div>
+      <div class="card"><h3>Approval rate by region</h3><p class="sub">Approved ÷ all applications</p><div id="c_region"></div></div>
+      <div class="card"><h3>Funded principal by product</h3><p class="sub">EUR millions</p><div id="c_product"></div></div>
+      <div class="card"><h3>Key messages</h3><div id="messages"></div></div>
+    </div>
+  </section>
+
+  <section class="tab" id="risk">
+    <p class="insight" id="risk_insight"></p>
+    <div class="grid two">
+      <div class="card"><h3>Default rate by credit-score band</h3><p class="sub">Defaults ÷ funded loans; dashed line = selection average</p><div id="c_score"></div></div>
+      <div class="card"><h3>Default rate by loan-to-income multiple</h3><p class="sub">Requested amount ÷ annual income</p><div id="c_dti"></div></div>
+      <div class="card"><h3>Risk matrix — default rate (loans)</h3><p class="sub">Credit-score band × loan-to-income band</p><div id="t_heat"></div></div>
+      <div class="card"><h3>Is pricing risk-based?</h3><p class="sub">Average interest rate vs. observed default rate</p><div id="t_pricing"></div></div>
+      <div class="card"><h3>Vintage: default rate by origination quarter</h3><p class="sub">Checks whether credit quality is drifting</p><div id="c_vintage"></div></div>
+      <div class="card"><h3>Credit loss by product (12 months)</h3><p class="sub">LGD × balance at month 12 for defaulted loans</p><div id="t_product"></div></div>
+    </div>
+  </section>
+
+  <section class="tab" id="ops">
+    <p class="insight warn" id="ops_insight"></p>
+    <div class="grid two">
+      <div class="card"><h3>SLA breach rate by channel</h3><p class="sub">Share of decisions taking more than 48 hours</p><div id="c_channel"></div></div>
+      <div class="card"><h3>Decision-time distribution</h3><p class="sub">Applications per 12-hour bucket; red bars breach the 48h SLA</p><div id="c_hours"></div></div>
+      <div class="card"><h3>TO-BE what-if: faster handling</h3><p class="sub">Assume triage and completeness checks cut every decision's handling time by a set percentage</p>
+        <div class="slider"><label for="s_red">Handling-time reduction</label><input type="range" id="s_red" min="0" max="70" step="5" value="30"><output id="o_red"></output></div>
+        <div class="grid kpis" id="ops_sim" style="margin-top:12px"></div></div>
+      <div class="card"><h3>SLA by product</h3><p class="sub">Breach rate and average hours</p><div id="t_sla_product"></div></div>
+    </div>
+  </section>
+
+  <section class="tab" id="customers">
+    <p class="insight" id="cust_insight"></p>
+    <div class="grid two">
+      <div class="card"><h3>Churn rate by segment</h3><div id="c_churn_seg"></div></div>
+      <div class="card"><h3>Churn rate by tenure</h3><div id="c_churn_ten"></div></div>
+      <div class="card"><h3>Churn rate by region</h3><div id="c_churn_reg"></div></div>
+      <div class="card"><h3>Churn by lending outcome</h3><p class="sub">Does a decline or a default change churn?</p><div id="t_churn_outcome"></div></div>
+    </div>
+  </section>
+
+  <section class="tab" id="sim">
+    <p class="insight">Back-test a stricter approval policy on loans that were funded (the only loans with observed outcomes). A loan is <b>kept</b> if its credit score is above the minimum <b>and</b> its loan-to-income multiple is at or below the maximum. Respects the filters above.</p>
+    <div class="grid two">
+      <div class="card"><h3>Policy inputs</h3>
+        <div class="slider"><label for="s_score">Minimum credit score (exclusive)</label><input type="range" id="s_score" min="450" max="750" step="10" value="550"><output id="o_score"></output></div>
+        <div class="slider"><label for="s_dti">Maximum loan-to-income multiple</label><input type="range" id="s_dti" min="0.5" max="5.5" step="0.25" value="2"><output id="o_dti"></output></div>
+        <div class="slider"><label for="s_lgd">Loss given default</label><input type="range" id="s_lgd" min="0.2" max="0.8" step="0.05" value="0.45"><output id="o_lgd"></output></div>
+        <div class="slider"><label for="s_fund">Cost of funds</label><input type="range" id="s_fund" min="0" max="0.08" step="0.005" value="0.04"><output id="o_fund"></output></div>
+        <p class="sub" style="margin-top:12px">Net benefit = credit loss avoided − interest income forgone + funding cost saved (12 months).</p>
+      </div>
+      <div class="card"><h3>Net 12-month benefit by minimum score</h3><p class="sub">At the selected loan-to-income cap; EUR thousands</p><div id="c_sim"></div></div>
+    </div>
+    <div class="grid kpis" id="sim_out" style="margin-top:16px"></div>
+  </section>
+
+  <section class="tab" id="model">
+    <p class="insight warn"><b>Governance:</b> the model only <b>refers</b> applications to a human underwriter; it never approves or declines. Creditworthiness scoring is a high-risk use under the EU AI Act, and GDPR Art. 22 gives applicants the right to human review. Region and channel are excluded from the features. Static results from the H2-2025 hold-out (not affected by filters).</p>
+    <div class="grid two">
+      <div class="card"><h3>Model comparison on hold-out</h3><div id="t_models"></div></div>
+      <div class="card"><h3>Defaults captured by reviewing the riskiest loans</h3><p class="sub">Improved vs. baseline vs. random</p><div id="c_capture"></div></div>
+      <div class="card"><h3>What drives predicted risk</h3><p class="sub">Standardised coefficients (positive = higher risk)</p><div id="c_coef"></div></div>
+      <div class="card"><h3>Fairness check — referral rates</h3><p class="sub" id="fair_sub"></p><div id="t_fair"></div></div>
+    </div>
+  </section>
+
+  <section class="tab" id="quality">
+    <div class="grid two">
+      <div class="card"><h3>Data-quality log</h3><p class="sub">Every cleaning rule applied to the raw extract</p><div id="t_dq"></div></div>
+      <div class="card"><h3>Reconciliation</h3><div id="t_recon"></div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>User acceptance tests</h3><p class="sub">Automated tests mapped to business (BR) and functional (FR) requirements</p><div id="t_uat"></div></div>
+  </section>
+</main>
+<footer>Generated by run_pipeline.py · Synthetic data for education only — not real customers and not for credit decisions.</footer>
+
+<script>
+/*__DATA__*/
+const D = DATA.rows, L = DATA.lookups, N = D.app_id.length;
+const SLA = DATA.config.sla_hours;
+const fmt = {
+  pct: v => (v == null || isNaN(v)) ? "–" : (v * 100).toFixed(1) + "%",
+  int: v => Math.round(v).toLocaleString("en-IE"),
+  eur: v => "€" + Math.round(v).toLocaleString("en-IE"),
+  eurM: v => "€" + (v / 1e6).toFixed(1) + "m",
+  eurK: v => (v < 0 ? "−€" : "€") + Math.abs(Math.round(v / 1000)).toLocaleString("en-IE") + "k",
+  num1: v => v.toFixed(1),
+};
+const C = { navy:"#1f3b5c", teal:"#2a9d8f", coral:"#e76f51", grey:"#9aa5b1", amber:"#e9c46a" };
+
+// ---------- filters ----------
+const FILTERS = [["year","Year"],["region","Region"],["segment","Segment"],["product","Product"],["channel","Channel"]];
+const state = {};
+const fbox = document.getElementById("filters");
+FILTERS.forEach(([k, lab]) => {
+  const opts = L[k].map((v, i) => `<option value="${i}">${v}</option>`).join("");
+  fbox.insertAdjacentHTML("beforeend", `<label>${lab}<select id="f_${k}"><option value="">All</option>${opts}</select></label>`);
+  state[k] = "";
+});
+fbox.insertAdjacentHTML("beforeend", `<button id="reset">Reset filters</button><span class="count" id="count"></span>`);
+FILTERS.forEach(([k]) => document.getElementById("f_" + k).addEventListener("change", e => { state[k] = e.target.value; render(); }));
+document.getElementById("reset").onclick = () => { FILTERS.forEach(([k]) => { state[k] = ""; document.getElementById("f_" + k).value = ""; }); render(); };
+
+function selected() {
+  const idx = [];
+  for (let i = 0; i < N; i++) {
+    let ok = true;
+    for (const [k] of FILTERS) if (state[k] !== "" && D[k][i] != state[k]) { ok = false; break; }
+    if (ok) idx.push(i);
+  }
+  return idx;
+}
+function groupBy(idx, key, labels, fn) {
+  const g = labels.map(() => []);
+  idx.forEach(i => g[D[key][i]].push(i));
+  return g.map(fn);
+}
+const mean = (idx, col) => idx.length ? idx.reduce((s, i) => s + D[col][i], 0) / idx.length : NaN;
+const sum = (idx, col) => idx.reduce((s, i) => s + D[col][i], 0);
+const funded = idx => idx.filter(i => D.funded[i] === 1);
+const defRate = idx => { const f = funded(idx); return f.length ? sum(f, "default") / f.length : NaN; };
+
+// ---------- SVG charts ----------
+function bars(el, labels, values, o = {}) {
+  const W = 560, H = o.h || 260, m = { t: 22, r: 12, b: o.rot ? 62 : 36, l: 52 };
+  const max = (o.max || Math.max(...values.filter(v => !isNaN(v)), o.ref || 0)) * 1.15 || 1;
+  const bw = (W - m.l - m.r) / labels.length, y = v => H - m.b - (v / max) * (H - m.t - m.b);
+  const f = o.fmt || fmt.pct;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+  for (let k = 0; k <= 4; k++) { const v = max / 1.15 * k / 4, yy = y(v);
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}" stroke="#eef1f4"/><text x="${m.l - 6}" y="${yy + 4}" font-size="10" fill="#5f6b7a" text-anchor="end">${(o.axis || f)(v)}</text>`; }
+  labels.forEach((lab, i) => {
+    const v = values[i], x = m.l + i * bw + bw * 0.15, w = bw * 0.7, col = typeof o.color === "function" ? o.color(lab, i, v) : (o.color || C.navy);
+    if (!isNaN(v)) s += `<rect x="${x}" y="${y(v)}" width="${w}" height="${H - m.b - y(v)}" fill="${col}" rx="3"><title>${lab}: ${f(v)}</title></rect>`;
+    if (!o.nolabel && !isNaN(v)) s += `<text x="${x + w / 2}" y="${y(v) - 5}" font-size="11" text-anchor="middle" fill="#1d2733">${f(v)}</text>`;
+    const tx = x + w / 2, ty = H - m.b + 14;
+    s += o.rot ? `<text x="${tx}" y="${ty}" font-size="10" text-anchor="end" fill="#5f6b7a" transform="rotate(-40 ${tx} ${ty})">${lab}</text>`
+               : `<text x="${tx}" y="${ty}" font-size="11" text-anchor="middle" fill="#5f6b7a">${lab}</text>`;
+  });
+  if (o.ref != null && !isNaN(o.ref)) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(o.ref)}" y2="${y(o.ref)}" stroke="${C.coral}" stroke-dasharray="5 4"/><text x="${m.l + 4}" y="${y(o.ref) - 4}" font-size="10" text-anchor="start" fill="${C.coral}">${o.refLabel || "average"} ${f(o.ref)}</text>`;
+  document.getElementById(el).innerHTML = s + "</svg>";
+}
+function lines(el, labels, series, o = {}) {
+  const W = 560, H = 260, m = { t: 26, r: 12, b: 48, l: 48 };
+  const max = Math.max(...series.flatMap(s => s.values)) * 1.1 || 1;
+  const x = i => m.l + i * (W - m.l - m.r) / Math.max(1, labels.length - 1), y = v => H - m.b - v / max * (H - m.t - m.b);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+  for (let k = 0; k <= 4; k++) { const v = max / 1.1 * k / 4; s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#eef1f4"/><text x="${m.l - 6}" y="${y(v) + 4}" font-size="10" fill="#5f6b7a" text-anchor="end">${(o.fmt || fmt.int)(v)}</text>`; }
+  labels.forEach((lab, i) => { if (i % (o.every || 3) === 0) s += `<text x="${x(i)}" y="${H - m.b + 16}" font-size="10" fill="#5f6b7a" text-anchor="middle">${lab}</text>`; });
+  series.forEach((se, k) => {
+    s += `<polyline fill="none" stroke="${se.color}" stroke-width="2.2" points="${se.values.map((v, i) => x(i) + "," + y(v)).join(" ")}"/>`;
+    se.values.forEach((v, i) => s += `<circle cx="${x(i)}" cy="${y(v)}" r="2.6" fill="${se.color}"><title>${labels[i]} · ${se.name}: ${(o.fmt || fmt.int)(v)}</title></circle>`);
+    s += `<rect x="${m.l + k * 150}" y="6" width="12" height="4" fill="${se.color}"/><text x="${m.l + 16 + k * 150}" y="11" font-size="11" fill="#1d2733">${se.name}</text>`;
+  });
+  document.getElementById(el).innerHTML = s + "</svg>";
+}
+function hbars(el, labels, values) {
+  const W = 560, rowH = 24, H = labels.length * rowH + 12, gut = 180, mid = gut + (W - gut) / 2, scale = ((W - gut) / 2 - 10) / Math.max(...values.map(Math.abs));
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img"><line x1="${mid}" x2="${mid}" y1="0" y2="${H}" stroke="#1d2733" stroke-width=".8"/>`;
+  labels.forEach((lab, i) => { const v = values[i], w = Math.abs(v) * scale, y = 6 + i * rowH;
+    s += `<text x="${gut - 8}" y="${y + 12}" font-size="11" text-anchor="end" fill="#1d2733">${lab.replace(/_/g, " ")}</text>`;
+    s += `<rect x="${v >= 0 ? mid : mid - w}" y="${y}" width="${w}" height="${rowH - 8}" fill="${v >= 0 ? C.coral : C.teal}" rx="2"><title>${lab}: ${v.toFixed(3)}</title></rect>`;
+    s += `<text x="${v >= 0 ? mid + w + 4 : mid - w - 4}" y="${y + 12}" font-size="10" text-anchor="${v >= 0 ? "start" : "end"}" fill="#5f6b7a">${v.toFixed(2)}</text>`; });
+  document.getElementById(el).innerHTML = s + "</svg>";
+}
+function table(el, head, rows, cls = "") {
+  document.getElementById(el).innerHTML = `<table class="${cls}"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function cards(el, items) {
+  document.getElementById(el).innerHTML = items.map(([lab, val, note, cls]) =>
+    `<div class="card kpi ${cls || ""}"><div class="label">${lab}</div><div class="value">${val}</div>${note ? `<div class="note">${note}</div>` : ""}</div>`).join("");
+}
+
+// ---------- render ----------
+function render() {
+  const idx = selected(), f = funded(idx);
+  document.getElementById("count").textContent = `${idx.length.toLocaleString("en-IE")} of ${N.toLocaleString("en-IE")} applications selected`;
+  const P = DATA.portfolio;
+  const ar = mean(idx, "approved"), dr = defRate(idx), sla = mean(idx, "sla"), loss = sum(f, "loss");
+  cards("kpis", [
+    ["Applications", fmt.int(idx.length)], ["Approval rate", fmt.pct(ar), `portfolio ${fmt.pct(P.approval_rate)}`],
+    ["Funded loans", fmt.int(f.length), fmt.eurM(sum(f, "principal")) + " principal"],
+    ["12-month default rate", fmt.pct(dr), `portfolio ${fmt.pct(P.default_rate)}`, dr > 0.12 ? "bad" : "good"],
+    ["Credit loss (12m)", fmt.eurM(loss), `loss rate ${fmt.pct(loss / sum(f, "principal"))}`],
+    ["SLA breach rate", fmt.pct(sla), `target ≤ ${fmt.pct(DATA.config.sla_target)}`, sla > DATA.config.sla_target ? "bad" : "good"],
+    ["Avg decision time", fmt.num1(mean(idx, "hours")) + "h", `SLA ${SLA}h`],
+    ["Customer churn", fmt.pct(mean(idx, "churn")), "12-month"],
+  ]);
+  // monthly
+  const months = L.month, byM = groupBy(idx, "month", months, g => [g.length, funded(g).length]);
+  lines("c_monthly", months.map(m => m.slice(2)), [{ name: "Applications", color: C.navy, values: byM.map(v => v[0]) }, { name: "Funded", color: C.teal, values: byM.map(v => v[1]) }]);
+  bars("c_region", L.region, groupBy(idx, "region", L.region, g => mean(g, "approved")), { ref: ar, color: C.teal });
+  bars("c_product", L.product, groupBy(f, "product", L.product, g => sum(g, "principal")), { fmt: fmt.eurM, color: C.navy });
+
+  const scoreDR = groupBy(f, "score_band", L.score_band, g => g.length ? sum(g, "default") / g.length : NaN);
+  const dtiDR = groupBy(f, "dti_band", L.dti_band, g => g.length ? sum(g, "default") / g.length : NaN);
+  const best = DATA.policy_best;
+  document.getElementById("messages").innerHTML = `<ul style="margin:0;padding-left:18px;line-height:1.6">
+    <li><b>Risk is concentrated:</b> borrowers scoring ≤550 default at ${fmt.pct(scoreDR[0])}, versus ${fmt.pct(scoreDR[3])} for 751+.</li>
+    <li><b>Affordability matters:</b> loans above 1.5× income default at ${fmt.pct(dtiDR[3])}.</li>
+    <li><b>Pricing is flat:</b> average rate is ~${fmt.pct(P.avg_rate)} in every score band, so risk is not priced.</li>
+    <li><b>Speed is the biggest operational gap:</b> ${fmt.pct(sla)} of decisions miss the 48-hour SLA.</li>
+    <li><b>Policy opportunity:</b> score &gt;${best.score} and loan-to-income ≤${best.dti}× keeps ${fmt.pct(best.share_kept)} of loans and adds ≈${fmt.eurK(best.net)} a year (back-test).</li></ul>`;
+
+  // risk
+  bars("c_score", L.score_band, scoreDR, { ref: dr, color: C.coral });
+  bars("c_dti", L.dti_band, dtiDR, { ref: dr, color: C.coral });
+  document.getElementById("risk_insight").innerHTML = `Credit score and loan-to-income are the two strongest risk drivers. The worst cell of the matrix defaults at many times the rate of the best cell — this is the evidence for the policy simulator.`;
+  const heatRows = L.score_band.map((sb, a) => [sb, ...L.dti_band.map((db, b) => {
+    const g = f.filter(i => D.score_band[i] === a && D.dti_band[i] === b);
+    if (!g.length) return "–";
+    const r = sum(g, "default") / g.length, alpha = Math.min(1, r / 0.5);
+    return `<span style="display:block;padding:6px;border-radius:4px;background:rgba(231,111,81,${alpha.toFixed(2)});color:${alpha > .55 ? "#fff" : "#1d2733"}">${fmt.pct(r)}<br><small style="font-weight:400">${g.length}</small></span>`;
+  })]);
+  table("t_heat", ["Score \\ LTI", ...L.dti_band], heatRows, "heat");
+  table("t_pricing", ["Score band", "Loans", "Avg interest rate", "Default rate"], L.score_band.map((sb, a) => {
+    const g = f.filter(i => D.score_band[i] === a); return [sb, fmt.int(g.length), fmt.pct(mean(g, "rate")), fmt.pct(g.length ? sum(g, "default") / g.length : NaN)]; }));
+  bars("c_vintage", L.quarter, groupBy(f, "quarter", L.quarter, g => g.length ? sum(g, "default") / g.length : NaN), { ref: dr, color: C.navy });
+  table("t_product", ["Product", "Loans", "Principal", "Default rate", "Credit loss", "Loss rate"], L.product.map((p, a) => {
+    const g = f.filter(i => D.product[i] === a), pr = sum(g, "principal"), ls = sum(g, "loss");
+    return [p, fmt.int(g.length), fmt.eurM(pr), fmt.pct(g.length ? sum(g, "default") / g.length : NaN), fmt.eurM(ls), fmt.pct(ls / pr)]; }));
+
+  // ops
+  bars("c_channel", L.channel, groupBy(idx, "channel", L.channel, g => mean(g, "sla")), { ref: sla, color: C.navy });
+  const buckets = Array.from({ length: 12 }, (_, k) => k * 12);
+  bars("c_hours", buckets.map(b => `${b}-${b + 11}`), buckets.map(b => idx.filter(i => D.hours[i] >= b && D.hours[i] < b + 12).length),
+       { fmt: fmt.int, color: (lab, i) => buckets[i] + 11 > SLA ? C.coral : C.teal, rot: true });
+  document.getElementById("ops_insight").innerHTML = `<b>${fmt.pct(sla)}</b> of applications wait longer than ${SLA} hours for a decision (average ${fmt.num1(mean(idx, "hours"))}h). Breach rates are similar in every channel, which points to a process-wide queue problem rather than one channel.`;
+  table("t_sla_product", ["Product", "Applications", "Breach rate", "Avg hours"], L.product.map((p, a) => {
+    const g = idx.filter(i => D.product[i] === a); return [p, fmt.int(g.length), fmt.pct(mean(g, "sla")), fmt.num1(mean(g, "hours"))]; }));
+  opsSim(idx);
+
+  // customers
+  const ch = mean(idx, "churn");
+  bars("c_churn_seg", L.segment, groupBy(idx, "segment", L.segment, g => mean(g, "churn")), { ref: ch, color: C.teal });
+  bars("c_churn_ten", L.tenure_band, groupBy(idx, "tenure_band", L.tenure_band, g => mean(g, "churn")), { ref: ch, color: C.teal });
+  bars("c_churn_reg", L.region, groupBy(idx, "region", L.region, g => mean(g, "churn")), { ref: ch, color: C.teal });
+  const oc = [["Declined", idx.filter(i => D.approved[i] === 0)], ["Funded – repaying", f.filter(i => D.default[i] === 0)], ["Funded – defaulted", f.filter(i => D.default[i] === 1)]];
+  table("t_churn_outcome", ["Outcome", "Customers", "Churn rate"], oc.map(([n, g]) => [n, fmt.int(g.length), fmt.pct(mean(g, "churn"))]));
+  document.getElementById("cust_insight").innerHTML = `Churn is about <b>${fmt.pct(ch)}</b> and almost flat across segment, tenure, region and lending outcome. The current data cannot explain churn. The recommendation is to collect drivers (product holdings, complaints, digital use, NPS) before building a churn model.`;
+
+  simulate(f);
+}
+
+function opsSim(idx) {
+  const r = +document.getElementById("s_red").value / 100; document.getElementById("o_red").textContent = Math.round(r * 100) + "%";
+  const now = idx.filter(i => D.hours[i] > SLA).length, after = idx.filter(i => D.hours[i] * (1 - r) > SLA).length;
+  cards("ops_sim", [["Breach rate now", fmt.pct(now / idx.length)], ["Breach rate after", fmt.pct(after / idx.length), "", after / idx.length <= DATA.config.sla_target ? "good" : "bad"],
+    ["Breaches avoided", fmt.int(now - after)], ["Avg hours after", fmt.num1(mean(idx, "hours") * (1 - r)) + "h"]]);
+}
+
+function simEval(f, minScore, maxDti, lgd, fund) {
+  let kept = 0, keptDef = 0, lossAv = 0, intF = 0, balF = 0, defs = 0;
+  f.forEach(i => { defs += D.default[i];
+    if (D.score[i] > minScore && D.dti[i] <= maxDti + 1e-9) { kept++; keptDef += D.default[i]; }
+    else { if (D.default[i]) lossAv += lgd * D.outstanding[i]; intF += D.interest[i]; balF += D.avgbal[i]; } });
+  return { kept, keptDef, defs, lossAv, intF, fundS: fund * balF, net: lossAv - intF + fund * balF };
+}
+function simulate(f) {
+  const sc = +s_score.value, dt = +s_dti.value, lgd = +s_lgd.value, fu = +s_fund.value;
+  o_score.textContent = ">" + sc; o_dti.textContent = dt.toFixed(2) + "×"; o_lgd.textContent = Math.round(lgd * 100) + "%"; o_fund.textContent = (fu * 100).toFixed(1) + "%";
+  const r = simEval(f, sc, dt, lgd, fu);
+  cards("sim_out", [["Loans kept", fmt.int(r.kept), fmt.pct(r.kept / f.length) + " of funded"],
+    ["Default rate: now → policy", `${fmt.pct(r.defs / f.length)} → ${fmt.pct(r.keptDef / r.kept)}`],
+    ["Defaults avoided", fmt.int(r.defs - r.keptDef), `${fmt.int(f.length - r.kept - (r.defs - r.keptDef))} good loans lost`],
+    ["Credit loss avoided", fmt.eurK(r.lossAv)], ["Interest forgone", fmt.eurK(r.intF)], ["Funding cost saved", fmt.eurK(r.fundS)],
+    ["Net 12-month benefit", fmt.eurK(r.net), "", r.net >= 0 ? "good" : "bad"]]);
+  const cuts = []; for (let s = 450; s <= 750; s += 25) cuts.push(s);
+  const nets = cuts.map(s => simEval(f, s, dt, lgd, fu).net / 1000);
+  const lo = Math.min(0, ...nets);
+  bars("c_sim", cuts.map(s => ">" + s), nets.map(v => v - lo), { fmt: v => fmt.eurK((v + lo) * 1000), axis: v => fmt.eurK((v + lo) * 1000),
+       color: (lab, i) => nets[i] >= 0 ? C.teal : C.coral, nolabel: true, rot: true });
+}
+["s_score", "s_dti", "s_lgd", "s_fund"].forEach(id => document.getElementById(id).addEventListener("input", () => simulate(funded(selected()))));
+document.getElementById("s_red").addEventListener("input", () => opsSim(selected()));
+
+// ---------- static sections ----------
+function staticSections() {
+  const M = DATA.model;
+  table("t_models", ["Model", "Threshold", "AUC", "Precision", "Recall", "Referred"], M.results.map(r =>
+    [r.model, r.threshold.toFixed(2), r.roc_auc.toFixed(3), fmt.pct(r.precision), fmt.pct(r.recall), fmt.pct(r.flag_rate)]));
+  lines("c_capture", M.capture.map(c => Math.round(c.reviewed_share * 100) + "%"), [
+    { name: "Improved", color: C.teal, values: M.capture.map(c => c.defaults_captured) },
+    { name: "Baseline", color: C.grey, values: M.capture_base.map(c => c.defaults_captured) },
+    { name: "Random", color: "#cfd6de", values: M.capture.map(c => c.reviewed_share) }], { fmt: fmt.pct, every: 1 });
+  hbars("c_coef", M.coefficients.map(c => c.feature), M.coefficients.map(c => c.coefficient));
+  document.getElementById("fair_sub").textContent = `Referral-rate ratio (lowest ÷ highest group): ` +
+    Object.entries(M.fairness_ratios).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(", ") + ` — four-fifths guideline is 0.80.`;
+  table("t_fair", ["Group", "Loans", "Actual default", "Referred", "Recall", "False-positive rate"], M.fairness.map(r =>
+    [`${r.group} <small style="color:#5f6b7a">(${r.attribute})</small>`, fmt.int(r.loans), fmt.pct(r.actual_default_rate), fmt.pct(r.flag_rate), fmt.pct(r.recall), fmt.pct(r.false_positive_rate)]));
+  table("t_dq", ["Rule", "Issue", "Rows", "Action"], DATA.dq.map(r => [r.rule, r.issue, fmt.int(r.rows_affected), r.action]), "text");
+  table("t_recon", ["Check", "Value"], Object.entries(DATA.recon).map(([k, v]) => [k.replace(/_/g, " "), fmt.int(v)]));
+  table("t_uat", ["ID", "Req.", "Test", "Expected", "Actual", "Status"], DATA.uat.map(r =>
+    [r.test_id, `${r.business_id}/${r.functional_id}`, r.test, r.expected, r.actual, `<span class="pill ${r.status.toLowerCase()}">${r.status}</span>`]), "text");
+}
+
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("active", x === b));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.id === b.dataset.tab));
+});
+staticSections(); render();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+id,epic,user_story,acceptance_criteria,priority,story_points,sprint,status
+US01,Data foundation,As a data engineer I want raw applications cleaned with a logged rule for every fix,25 duplicates removed; 5 orphans quarantined; log written; 5000 rows reconcile,Must,5,1,Done
+US02,Data foundation,As QA I want keys and foreign keys validated,No duplicate IDs; no orphan loans; approved count = loans,Must,3,1,Done
+US03,KPIs,As the credit-risk lead I want default rates on funded loans only,Default rate = defaults / funded loans; matches SQL and Excel,Must,3,1,Done
+US04,KPIs,As the sponsor I want one KPI dictionary,All tools use identical formulas; signed off,Must,2,1,Done
+US05,Dashboard,As the sponsor I want filters by year region segment product and channel,All KPIs recalculate under 1 second,Must,5,2,Done
+US06,Operations,As the operations lead I want SLA breaches flagged at > 48h,48h compliant; 49h breach; breach by channel and product shown,Must,3,2,Done
+US07,Operations,As the operations lead I want a what-if for faster handling,Slider shows new breach rate and breaches avoided,Should,3,2,Done
+US08,Credit risk,As the credit-risk lead I want a score x loan-to-income risk matrix,Default rate and count per cell,Should,3,2,Done
+US09,Credit risk,As Finance I want to back-test credit policy rules,Simulator outputs loans kept; defaults avoided; net benefit; Excel = Python,Should,8,3,Done
+US10,Model,As an underwriter I want high-risk applications referred to me,Recall >= 50% with <= 25-30% referred; chronological test,Should,8,3,Done
+US11,Governance,As Compliance I want fairness reported by region and segment,Parity ratio shown; < 0.80 flagged,Must,3,3,Done (finding open)
+US12,Customers,As the sponsor I want churn by segment tenure and lending outcome,Breakdowns shown; limitation stated,Could,2,3,Done
+US13,Governance,As the DPO I want role-based access and audit logging in production,Access test passed in production build,Must,8,Future,Not started
+US14,Customers,As the sponsor I want churn drivers collected,Data list agreed (holdings; complaints; NPS; digital use),Could,3,Future,Not started
+US15,Credit risk,As Finance I want risk-based pricing options,Pricing scenarios by score band reviewed with Compliance,Could,5,Future,Not started

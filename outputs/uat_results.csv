@@ -1,0 +1,16 @@
+test_id,business_id,functional_id,test,expected,actual,status
+UAT01,BR01,FR01,Duplicates removed and orphans quarantined,"25 duplicates removed; 5 orphans quarantined; 5,000 rows loaded","25 removed; 5 quarantined; 5,000 loaded",Pass
+UAT02,BR01,FR01,Cleaned data reconciles to system of record,"5,000 rows match on every field except unrecoverable channel","5,000 match; 20 channel=Unknown",Pass
+UAT03,BR01,FR01,Unique keys and valid foreign keys,Unique application/customer/loan IDs; no orphan loans,unique=True; orphan loans=0,Pass
+UAT04,BR01,FR01,Every funded loan comes from an approved application,approved count = funded loans,"approved=2,829; loans=2,829",Pass
+UAT05,BR02,FR02,Approval rate definition,approved / all applications,0.5658,Pass
+UAT06,BR02,FR02,Default rate uses funded loans as denominator,defaults / funded loans,0.1343 = 380/2829,Pass
+UAT07,BR03,FR03,SLA boundary at 48 hours,48h = no breach; 49h = breach,48h->0; 49h->1; data 48h rows breached=0,Pass
+UAT08,BR04,FR04,"Churn denominator is customers, not loans","churned / 5,000 customers","0.1786 over 5,000 customers",Pass
+UAT09,BR05,FR05,No leakage or proxy fields in model features,"No outcome, post-decision or region fields",none found,Pass
+UAT10,BR05,FR05,Chronological hold-out,all training dates < all test dates,train to 2025-06-30; test from 2025-07-01,Pass
+UAT11,BR05,FR05,Model beats baseline and meets recall target,AUC > baseline and recall >= 0.50 within review capacity,AUC 0.796 vs 0.777; recall 0.62; referred 28%,Pass
+UAT12,BR07,FR07,Referral-rate parity across groups (four-fifths rule),min/max referral rate >= 0.8 for region and segment,region=0.60; segment=0.83,Fail
+UAT13,BR02,FR02,Funded principal reconciles across sources,loans.csv = analytics dataset,"EUR 108,715,190 vs EUR 108,715,190",Pass
+UAT14,BR06,FR06,"Role-based access, audit log and encryption",Tested in production build,Prototype uses synthetic data only,Deferred
+UAT15,BR02,FR02,Dashboard data reconciles to KPI totals,"rows, approvals and principal equal","5,000 rows; 2,829 approved",Pass

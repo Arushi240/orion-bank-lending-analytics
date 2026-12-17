@@ -1,0 +1,9 @@
+business_id,business_requirement,functional_id,user_story,uat_tests,deliverable
+BR01,Records reconcile with every data-quality issue logged,FR01,US01;US02,UAT01;UAT02;UAT03;UAT04,src/cleaning.py; outputs/data_quality_report.md; sql/02_data_quality_checks.sql
+BR02,Approval default loss and volume KPIs with agreed denominators,FR02,US03;US04;US05,UAT05;UAT06;UAT13;UAT15,outputs/dashboard.html; outputs/orion_lending_dashboard.xlsx; sql/03_analysis_queries.sql
+BR03,Identify SLA breaches and model process change,FR03,US06;US07,UAT07,Dashboard Operations tab; docs/04_process_maps.md
+BR04,Report customer churn,FR04,US12,UAT08,Dashboard Customers tab
+BR05,Early-warning referral model within review capacity,FR05,US10,UAT09;UAT10;UAT11,src/risk_model.py; outputs/model_report.md
+BR06,Protect customer data in production,FR06,US13,UAT14 (deferred),docs/09_regulatory_and_ethics.md
+BR07,Fairness checked before go-live,FR07,US11,UAT12 (fail - open finding),outputs/fairness_results.csv
+BR08,Back-test credit policy rules,FR08,US09,Excel = Python = SQL Q12 reconciliation,Policy Simulator (dashboard and Excel); docs/07_business_case.md
