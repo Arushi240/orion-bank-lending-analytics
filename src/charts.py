@@ -21,7 +21,9 @@ def _bar(df, x, y, title, name, color=NAVY, pct=True, ref=None):
         ax.yaxis.set_major_formatter(mtick.PercentFormatter(1.0))
         ax.bar_label(bars, labels=[f"{v:.1%}" for v in df[y]], padding=2)
     if ref is not None:
-        ax.axhline(ref, color=CORAL, ls="--", lw=1); ax.text(len(df) - 0.5, ref, " portfolio", color=CORAL, va="bottom", ha="right")
+        ax.axhline(ref, color=CORAL if color != CORAL else NAVY, ls="--", lw=1, label=f"Portfolio average {ref:.1%}")
+        ax.legend(frameon=False, loc="upper right")
+        ax.set_ylim(0, max(df[y].max(), ref) * 1.18)
     ax.set_title(title); ax.set_xlabel("")
     _save(fig, name)
 
